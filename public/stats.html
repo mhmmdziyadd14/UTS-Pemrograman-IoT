@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parsing Data JSON (Soal 2a)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f9f9f9; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table, th, td { border: 1px solid #ccc; border-collapse: collapse; padding: 8px; width: 100%; text-align: left; }
+        th { background-color: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Data Statistik Sensor (Parsing Soal 2a)</h1>
+        
+        <h2>Agregat</h2>
+        <p>Suhu Max: <strong id="suhumax">...</strong></p>
+        <p>Suhu Min: <strong id="suhumin">...</strong></p>
+        <p>Suhu Rata-rata: <strong id="suhurata">...</strong></p>
+        
+        <h2 style="margin-top: 20px;">Data Saat Suhu Mencapai Max ('nilai_suhu_max_humid_max')</h2>
+        <table id="stats-table">
+            <thead>
+                <tr>
+                    <th>idx</th>
+                    <th>suhun</th>
+                    <th>humid</th>
+                    <th>kecerahan</th>
+                    <th>timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Fungsi ini berjalan saat halaman dimuat
+        async function loadStats() {
+            try {
+                // 1. Ambil data JSON dari API
+                const response = await fetch('/api/stats');
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data dari API');
+                }
+                const data = await response.json();
+                console.log('Data JSON diterima:', data);
+
+                // 2. PARSING: Tampilkan data agregat
+                document.getElementById('suhumax').innerText = data.suhumax;
+                document.getElementById('suhumin').innerText = data.suhumin;
+                document.getElementById('suhurata').innerText = data.suhurata.toFixed(2);
+
+                // 3. PARSING: Tampilkan data tabel
+                const tableBody = document.getElementById('table-body');
+                tableBody.innerHTML = ''; // Kosongkan isi tabel
+
+                data.nilai_suhu_max_humid_max.forEach(record => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${record.idx}</td>
+                        <td>${record.suhun}</td>
+                        <td>${record.humid}</td>
+                        <td>${record.kecerahan}</td>
+                        <td>${new Date(record.timestamp).toLocaleString('id-ID')}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error saat parsing data:', error);
+                document.getElementById('table-body').innerHTML = `<tr><td colspan="5">${error.message}</td></tr>`;
+            }
+        }
+
+        // Panggil fungsi saat halaman selesai dimuat
+        window.onload = loadStats;
+    </script>
+</body>
+</html> 
